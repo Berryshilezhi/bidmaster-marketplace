@@ -1,0 +1,12 @@
+{
+  "name": "bidmaster-marketplace",
+  "description": "标书助手 BidMaster 插件市场（可作为 Git 市场添加，或拷贝到本机本地市场）",
+  "plugins": [
+    {
+      "name": "bidmaster",
+      "source": "./plugins/bidmaster",
+      "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具",
+      "version": "1.0.0"
+    }
+  ]
+}

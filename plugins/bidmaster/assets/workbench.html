@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标书助手工作台 · BidMaster</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --panel-2:#fafbfc; --line:#e3e6ea; --line-strong:#cfd4da;
+  --text:#1c2430; --text-2:#4a5563; --text-3:#7a8594;
+  --brand:#1f4fd8; --brand-soft:#eaf0ff; --brand-text:#ffffff;
+  --ok:#16794a; --ok-soft:#e6f5ec; --warn:#a25a00; --warn-soft:#fdf1de;
+  --bad:#c62828; --bad-soft:#fdeaea; --info-soft:#eef3f8;
+  --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171c; --panel:#1c2027; --panel-2:#20252d; --line:#2d333c; --line-strong:#3a424d;
+    --text:#e7ebf0; --text-2:#b3bcc8; --text-3:#8892a0;
+    --brand:#5b8bff; --brand-soft:#233154; --brand-text:#0f1420;
+    --ok:#4cc38a; --ok-soft:#1d3328; --warn:#e0a458; --warn-soft:#33291b;
+    --bad:#f27272; --bad-soft:#37201f; --info-soft:#232a33;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 56px}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:.2px}
+p{margin:0}
+a{color:var(--brand)}
+
+/* header */
+.top{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center;min-width:260px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex:none}
+.logo svg{width:28px;height:28px}
+.brand h1{font-size:19px}
+.sub{color:var(--text-3);font-size:12.5px;margin-top:2px}
+.proj{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field span{font-size:12px;color:var(--text-3)}
+input,select,textarea,button{font-family:inherit;font-size:14px}
+input,select,textarea{background:var(--panel-2);color:var(--text);border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+#projName{min-width:260px}
+.countdown{font-size:12.5px;color:var(--text-2);padding:8px 12px;background:var(--info-soft);border-radius:8px;white-space:nowrap}
+.countdown b{color:var(--text)}
+.countdown.urgent{background:var(--bad-soft);color:var(--bad)}
+.countdown.soon{background:var(--warn-soft);color:var(--warn)}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--text-2);padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+.tab-btn:hover{background:var(--panel);border-color:var(--line)}
+.tab-btn.active{background:var(--panel);border-color:var(--line-strong);color:var(--text);box-shadow:var(--shadow)}
+.tab-btn .n{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:11.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px}
+.tab{display:none}
+.tab.active{display:block}
+.panel h2{font-size:16px;margin-bottom:4px}
+.panel .lead{color:var(--text-2);font-size:13px;margin-bottom:14px}
+
+/* guide */
+.grid{display:grid;gap:12px;align-items:start}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.card h3{font-size:14.5px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.num{width:22px;height:22px;border-radius:6px;background:var(--brand);color:var(--brand-text);font-size:12px;display:grid;place-items:center;flex:none}
+.card p{color:var(--text-2);font-size:13px}
+.say{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.say code{background:var(--panel);border:1px dashed var(--line-strong);border-radius:7px;padding:5px 9px;font-family:var(--sans);font-size:12.5px;color:var(--text-2);cursor:pointer}
+.say code:hover{border-color:var(--brand);color:var(--brand)}
+.steps{counter-reset:s;display:grid;gap:8px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px}
+.step .k{font-size:12px;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 8px;flex:none;margin-top:2px;font-weight:600}
+.step b{display:block}
+.step span{color:var(--text-2);font-size:13px}
+.note{margin-top:14px;background:var(--info-soft);border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;font-size:13px;color:var(--text-2)}
+.note b{color:var(--text)}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{background:var(--panel-2);border:1px solid var(--line-strong);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:550}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-text)}
+.btn.primary:hover{filter:brightness(1.06);color:var(--brand-text)}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.spacer{flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input{min-width:220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--info-soft);color:var(--text-2);border:1px solid var(--line)}
+.chip b{color:var(--text)}
+.chip.high{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.done{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+
+/* table */
+.tablewrap{border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel-2);color:var(--text-3);font-weight:600;font-size:12px;white-space:nowrap;position:sticky;top:0}
+tbody tr:hover{background:var(--panel-2)}
+tbody tr.done td{color:var(--text-3)}
+td.no{font-family:var(--mono);color:var(--text-3);white-space:nowrap}
+td .req{font-weight:550}
+td .meta{color:var(--text-3);font-size:12px;margin-top:2px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel-2);color:var(--text-2);white-space:nowrap}
+.tag.r-高{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.tag.r-中{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.r-低{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+td select{padding:3px 6px;font-size:12.5px}
+.rowact{display:flex;gap:6px}
+.rowact button{background:transparent;border:1px solid var(--line);color:var(--text-2);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;white-space:nowrap}
+.rowact button:hover{border-color:var(--brand);color:var(--brand)}
+.empty{padding:36px 16px;text-align:center;color:var(--text-3)}
+.empty b{display:block;color:var(--text-2);margin-bottom:6px}
+
+/* checklist */
+.group{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.group>h3{background:var(--panel-2);padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);width:0}
+.pct{font-size:12px;color:var(--text-3);font-family:var(--mono)}
+.chk{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.chk:last-child{border-bottom:none}
+.chk input[type=checkbox]{width:16px;height:16px;margin-top:3px;flex:none;accent-color:var(--brand)}
+.chk .t{flex:1}
+.chk .t.done{color:var(--text-3)}
+.chk .hint{display:block;color:var(--text-3);font-size:12px}
+.chk input.note{width:220px;font-size:12.5px;padding:5px 8px;flex:none}
+
+/* templates */
+.tpl pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--text-2);white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+.tpl .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(12,16,22,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.modal.hidden{display:none}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:min(680px,100%);max-height:88vh;overflow:auto;padding:18px 20px}
+.sheet h3{font-size:16px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.form .full{grid-column:1/-1}
+.form textarea{min-height:76px;resize:vertical}
+.sheet .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.hintline{color:var(--text-3);font-size:12px;margin-top:4px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--text);color:var(--panel);padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--text-3);font-size:12px;text-align:center;margin-top:22px}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 40px}
+  #projName{min-width:0;width:100%}
+  .chk{flex-wrap:wrap}
+  .chk input.note{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3h10l5 5v19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+          <path d="M19 3v5h5"/>
+          <path d="M11 18l3 3 6-6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>标书助手工作台</h1>
+        <p class="sub">BidMaster · 纯本地页面 · 数据只保存在这台电脑的浏览器里</p>
+      </div>
+    </div>
+    <div class="proj">
+      <label class="field"><span>项目名称</span><input id="projName" placeholder="例如：XX市智慧园区建设项目"></label>
+      <label class="field"><span>投标截止日期</span><input id="projDeadline" type="date"></label>
+      <div id="countdown" class="countdown">未设置截止日期</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="guide">使用指南</button>
+    <button class="tab-btn" data-tab="list">响应核对清单<span class="n" id="nList">0</span></button>
+    <button class="tab-btn" data-tab="check">废标自查<span class="n" id="nCheck">0%</span></button>
+    <button class="tab-btn" data-tab="tpl">模板速查</button>
+  </nav>
+
+  <!-- 使用指南 -->
+  <section id="tab-guide" class="tab active">
+    <div class="panel">
+      <h2>这个插件能帮你做什么</h2>
+      <p class="lead">标书助手由 5 个技能组成，你只需要用大白话说需求，助手会自动挑对应的技能。下面的话术可以直接照抄（点一下复制）。</p>
+      <div class="grid g2" id="skillCards"></div>
+
+      <h2 style="margin-top:22px">一次完整投标的推荐流程</h2>
+      <p class="lead">按顺序做，每一步的产出都会让下一步更省力。</p>
+      <div class="steps" id="flowSteps"></div>
+
+      <div class="note">
+        <b>关于这个页面：</b>它完全离线运行，不联网、不上传任何内容；清单和自查记录保存在浏览器 localStorage。
+        清除浏览器数据会丢失记录，重要内容请用「导出」备份。页面只负责记录和展示，条款解读与风险判断由助手完成。
+      </div>
+    </div>
+  </section>
+
+  <!-- 响应清单 -->
+  <section id="tab-list" class="tab">
+    <div class="panel">
+      <h2>逐条响应核对清单</h2>
+      <p class="lead">把招标文件要求拆成条目，逐条落实。助手做完解析后，把清单粘贴进「导入」即可在这里跟踪。</p>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnAdd">+ 新增条目</button>
+        <button class="btn" id="btnDemo">载入示例</button>
+        <button class="btn" id="btnImport">导入</button>
+        <button class="btn" id="btnExportMd">导出 Markdown</button>
+        <button class="btn" id="btnExportCsv">导出 CSV</button>
+        <span class="spacer"></span>
+        <button class="btn ghost danger" id="btnClear">清空清单</button>
+      </div>
+
+      <div class="filters">
+        <input id="fSearch" placeholder="搜索要求、材料、责任人…">
+        <select id="fStatus"><option value="">全部状态</option><option>未落实</option><option>进行中</option><option>已落实</option><option>不适用</option></select>
+        <select id="fRisk"><option value="">全部风险</option><option>高</option><option>中</option><option>低</option></select>
+        <select id="fCat"><option value="">全部类别</option><option>资格</option><option>实质性</option><option>评分</option><option>格式</option><option>其他</option></select>
+      </div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th style="width:74px">编号</th><th style="width:70px">类别</th><th>招标要求 / 响应材料</th>
+            <th style="width:140px">原文位置</th><th style="width:100px">责任人</th><th style="width:104px">状态</th>
+            <th style="width:62px">风险</th><th style="width:112px">操作</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 废标自查 -->
+  <section id="tab-check" class="tab">
+    <div class="panel">
+      <h2>递交前废标自查</h2>
+      <p class="lead">通用检查项，具体以你手上的招标文件为准。逐项勾选，有问题就在右侧记一句。</p>
+      <div class="toolbar">
+        <button class="btn" id="btnCheckExport">导出自查结果</button>
+        <span class="spacer"></span>
+        <button class="btn ghost danger" id="btnCheckReset">重置勾选</button>
+      </div>
+      <div id="checkGroups"></div>
+      <div class="note"><b>提醒：</b>这里是最容易出错的通用项，不等于完整废标条款。招标文件里的否决投标条款、答疑与补遗必须由助手逐条比对。</div>
+    </div>
+  </section>
+
+  <!-- 模板速查 -->
+  <section id="tab-tpl" class="tab">
+    <div class="panel">
+      <h2>模板速查</h2>
+      <p class="lead">常见章节骨架与表格要点，复制后交给助手按招标文件填充和改写。</p>
+      <div class="grid g2" id="tplCards"></div>
+    </div>
+  </section>
+
+  <footer>标书助手 BidMaster · 本地工作台 v1.0 · 无网络请求</footer>
+</div>
+
+<!-- 条目编辑 -->
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h3 id="modalTitle">新增条目</h3>
+    <div class="form">
+      <label class="field"><span>编号</span><input id="f_no" placeholder="如 A-01 / T-03"></label>
+      <label class="field"><span>类别</span>
+        <select id="f_cat"><option>资格</option><option>实质性</option><option>评分</option><option>格式</option><option>其他</option></select>
+      </label>
+      <label class="field"><span>原文位置</span><input id="f_loc" placeholder="如 第三章 3.2 / P18"></label>
+      <label class="field"><span>责任人</span><input id="f_owner" placeholder="如 商务-张工"></label>
+      <label class="field"><span>状态</span>
+        <select id="f_status"><option>未落实</option><option>进行中</option><option>已落实</option><option>不适用</option></select>
+      </label>
+      <label class="field"><span>风险</span>
+        <select id="f_risk"><option>高</option><option selected>中</option><option>低</option></select>
+      </label>
+      <label class="field full"><span>招标要求（原文摘要）</span><textarea id="f_req" placeholder="简明摘录要求，金额、日期、资质名称请对照原件核对"></textarea></label>
+      <label class="field full"><span>我方响应材料</span><textarea id="f_resp" placeholder="需要准备什么证明、落在标书哪一章"></textarea></label>
+      <label class="field full"><span>备注</span><input id="f_note" placeholder="如：需第三方盖章，预计 3 个工作日"></label>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="modalCancel">取消</button>
+      <button class="btn primary" id="modalSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入 -->
+<div id="importModal" class="modal hidden">
+  <div class="sheet">
+    <h3>导入清单</h3>
+    <p class="hintline">支持粘贴 Markdown 表格或 CSV（首行为表头，列名含：编号/类别/招标要求/原文位置/响应材料/责任人/状态/风险/备注）。</p>
+    <div class="form" style="margin-top:10px">
+      <label class="field full"><span>粘贴内容</span><textarea id="importText" style="min-height:180px" placeholder="| 编号 | 类别 | 招标要求 | 原文位置 | 响应材料 | 责任人 | 状态 | 风险 |&#10;| --- | --- | --- | --- | --- | --- | --- | --- |&#10;| A-01 | 资格 | 具有市政公用工程总承包二级及以上 | 第二章 2.1 | 资质证书复印件 | 商务 | 未落实 | 高 |"></textarea></label>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="importCancel">取消</button>
+      <button class="btn" id="importReplace">覆盖导入</button>
+      <button class="btn primary" id="importAppend">追加导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "bidmaster.workbench.v1";
+  var CATS = ["资格","实质性","评分","格式","其他"];
+  var STATUS = ["未落实","进行中","已落实","不适用"];
+  var RISK = ["高","中","低"];
+
+  var CHECK_GROUPS = [
+    {g:"递交与形式", items:[
+      ["在投标截止时间前完成递交（电子标已上传并取得回执）","纸质标以签收时间为准"],
+      ["正本、副本份数符合要求，副本为正本复印件","电子标注意上传文件格式与大小"],
+      ["密封方式、封条与标记符合要求","封面上项目名称、标段号不得写错"],
+      ["投标文件无涂改，修改处已按要求签字确认",""]
+    ]},
+    {g:"签字盖章", items:[
+      ["法定代表人或授权代表签字齐全",""],
+      ["单位公章齐全（含骑缝章、页签、封面）",""],
+      ["授权委托书在有效期内，附授权代表身份证件",""],
+      ["电子标已完成 CA 数字签名与加密","上传后务必再下载校验一次"]
+    ]},
+    {g:"资格条件", items:[
+      ["营业执照有效，经营范围符合要求",""],
+      ["资质证书等级满足要求且在有效期内","注意证书有效期覆盖投标日"],
+      ["类似业绩数量、金额、时间区间满足要求","合同关键页与验收报告配套"],
+      ["财务、社保、纳税证明在要求期间内",""],
+      ["无失信被执行人、无重大违法记录承诺齐全","必要时附信用中国查询截图"],
+      ["联合体、分包符合招标文件规定（如适用）",""]
+    ]},
+    {g:"实质性响应", items:[
+      ["投标有效期满足要求",""],
+      ["投标保证金金额、形式、到账时间符合要求","注意到账时间早于截止时间"],
+      ["不可偏离参数全部响应，无未说明的负偏离",""],
+      ["关键承诺函齐全（质量、工期、售后、廉洁等）",""]
+    ]},
+    {g:"报价", items:[
+      ["报价未超过最高限价/预算",""],
+      ["开标一览表与分项报价表金额一致",""],
+      ["大小写金额一致，税率与含税口径明确",""]
+    ]},
+    {g:"一致性", items:[
+      ["公司名称、招标人名称、项目名称、标段号全文统一","最常见的低级错误"],
+      ["目录与正文标题、页码一致",""],
+      ["无残留占位符（【待填】、XXX）或其他项目信息",""],
+      ["附件齐全，复印件清晰可辨",""]
+    ]}
+  ];
+
+  var SKILLS = [
+    {n:"招标文件解析与响应核对", d:"把招标文件拆成：必须做什么、加分在哪里、什么会废标，并输出逐条响应清单。",
+     say:["帮我看看这份招标文件","提取评分标准、资格条件和废标条款","整理成逐条响应清单"]},
+    {n:"标书目录与正文起草", d:"按评分点搭目录、写商务标与技术标正文，缺信息留占位符并汇总待补清单。",
+     say:["按评分标准生成标书目录","写技术方案的实施与售后章节","写一份技术偏离表"]},
+    {n:"合规质检与废标排查", d:"对照招标文件四层核查：否决项、评分项覆盖、形式一致性、内容风险，按风险等级给修改建议。",
+     say:["检查这份标书有没有废标风险","评分点有没有漏","提交前帮我审一遍"]},
+    {n:"企业资料与模板复用", d:"把证照、业绩、人员、标准段落整理成可复用的资料库，并做证书到期预警。",
+     say:["建一个公司资质库","哪些证书快到期了","把标准实施方案段落存起来"]},
+    {n:"工作台（本页）", d:"跟踪响应清单、做递交前自查、复制模板；导出的清单可以再交给助手继续处理。",
+     say:["打开标书工作台","把清单导出来","这个插件怎么用"]}
+  ];
+
+  var FLOW = [
+    ["解析招标文件","让助手输出解析卡 + 响应清单 + 待确认问题。"],
+    ["导入清单跟踪","把清单粘贴到本页「导入」，分配责任人、盯状态。"],
+    ["起草目录与正文","先定目录（对应评分点），再逐章写，缺的信息留占位符。"],
+    ["备齐资质业绩","从企业资料库挑匹配材料，核对有效期与业绩时间区间。"],
+    ["成稿质检","让助手对照招标文件做四层核查，按 🔴🟡🟢 处理。"],
+    ["递交前确认","走本页「废标自查」，再确认份数、密封、签章、保证金到账。"]
+  ];
+
+  var TEMPLATES = [
+    {n:"投标文件目录骨架", t:"# 投标文件\n\n## 第一部分 商务部分\n1. 投标函及投标函附录\n2. 法定代表人身份证明 / 授权委托书\n3. 投标保证金\n4. 投标人基本情况表\n5. 资格证明文件\n6. 类似项目业绩一览表\n7. 财务、社保与纳税证明\n8. 承诺函（无失信、无串标、廉洁自律）\n9. 商务条款偏离表\n\n## 第二部分 技术部分\n1. 技术响应总说明\n2. 总体方案与技术路线\n3. 功能与参数逐条响应表\n4. 实施进度与交付计划\n5. 质量保证与验收方案\n6. 运维、售后与响应承诺\n7. 应急与风险管理\n8. 项目团队与人员配置\n9. 培训方案\n\n## 第三部分 价格部分\n1. 开标一览表\n2. 分项报价明细表\n3. 报价说明\n\n## 第四部分 附件\n资质证书、业绩合同关键页、检测报告、人员证书等"},
+    {n:"功能/参数响应表", t:"| 序号 | 招标要求（原文摘要） | 招标条款位置 | 我方响应 | 偏离 | 证明材料 |\n| --- | --- | --- | --- | --- | --- |\n| 1 |  |  |  | 无偏离 |  |\n| 2 |  |  |  | 无偏离 |  |"},
+    {n:"商务条款偏离表", t:"| 序号 | 招标文件商务条款 | 我方响应 | 偏离说明 |\n| --- | --- | --- | --- |\n| 1 | 付款方式：… | 完全响应 | 无偏离 |\n| 2 | 质保期：… |  |  |"},
+    {n:"类似业绩汇总表", t:"| 序号 | 项目名称 | 业主 | 合同金额 | 合同签订时间 | 完工/验收时间 | 证明材料页码 |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 |  |  |  |  |  | 合同关键页 + 验收报告 P__ |"},
+    {n:"服务承诺要点", t:"- 响应时间：接到通知后 __ 小时内响应，__ 小时内到场\n- 质保期：自验收合格之日起 __ 个月\n- 备件与耗材：__\n- 培训：__ 场，覆盖 __ 人，交付培训材料\n- 售后联系人与电话：__（请确认是否可公开）"},
+    {n:"待补清单（起草后自查）", t:"| 待补内容 | 出现位置 | 责任人 | 截止日期 | 是否已补 |\n| --- | --- | --- | --- | --- |\n| 【待填：营业执照注册号】 | 商务 4.1 |  |  | 否 |"}
+  ];
+
+  var state = load();
+  var editingId = null;
+
+  function def(){ return {proj:{name:"",deadline:""}, items:[], checks:{}, notes:{}}; }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return def();
+      var o = JSON.parse(raw);
+      var s = def();
+      if(o && typeof o === "object"){
+        if(o.proj) { s.proj.name = str(o.proj.name); s.proj.deadline = str(o.proj.deadline); }
+        if(Array.isArray(o.items)) s.items = o.items.map(norm);
+        if(o.checks && typeof o.checks === "object") s.checks = o.checks;
+        if(o.notes && typeof o.notes === "object") s.notes = o.notes;
+      }
+      return s;
+    }catch(e){ return def(); }
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("保存失败：浏览器存储不可用"); } }
+  function str(v){ return (v==null?"":String(v)); }
+  function uid(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function norm(o){
+    o = o || {};
+    var cat = CATS.indexOf(str(o.cat))>=0 ? str(o.cat) : "其他";
+    var st = STATUS.indexOf(str(o.status))>=0 ? str(o.status) : "未落实";
+    var rk = RISK.indexOf(str(o.risk))>=0 ? str(o.risk) : "中";
+    return {id:str(o.id)||uid(), no:str(o.no), cat:cat, req:str(o.req), loc:str(o.loc), resp:str(o.resp),
+            owner:str(o.owner), status:st, risk:rk, note:str(o.note)};
+  }
+  function esc(s){ return str(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+  }); }
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function copy(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("已复制"); }, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("已复制"); }catch(e){ toast("复制失败，请手动选择"); }
+      document.body.removeChild(ta);
+    }
+  }
+  function download(name, text, mime){
+    var blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 200);
+    toast("已导出 " + name);
+  }
+  function fileSlug(){
+    var n = (state.proj.name || "标书清单").replace(/[\\/:*?"<>|]/g, "_").slice(0, 40);
+    return n || "标书清单";
+  }
+
+  /* ---------- 静态区块渲染 ---------- */
+  function renderGuide(){
+    $("skillCards").innerHTML = SKILLS.map(function(s, i){
+      return '<div class="card"><h3><span class="num">'+(i+1)+'</span>'+esc(s.n)+'</h3><p>'+esc(s.d)+'</p>'+
+        '<div class="say">'+ s.say.map(function(x){ return '<code data-say="'+esc(x)+'">'+esc(x)+'</code>'; }).join("") +'</div></div>';
+    }).join("");
+    $("flowSteps").innerHTML = FLOW.map(function(f, i){
+      return '<div class="step"><span class="k">第 '+(i+1)+' 步</span><div><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div></div>';
+    }).join("");
+    document.querySelectorAll("[data-say]").forEach(function(el){
+      el.addEventListener("click", function(){ copy(el.getAttribute("data-say")); });
+    });
+  }
+  function renderTpl(){
+    $("tplCards").innerHTML = TEMPLATES.map(function(t, i){
+      return '<div class="card tpl"><div class="head"><h3>'+esc(t.n)+'</h3>'+
+        '<button class="btn" data-tpl="'+i+'">复制</button></div><pre>'+esc(t.t)+'</pre></div>';
+    }).join("");
+    document.querySelectorAll("[data-tpl]").forEach(function(b){
+      b.addEventListener("click", function(){ copy(TEMPLATES[+b.getAttribute("data-tpl")].t); });
+    });
+  }
+
+  /* ---------- 清单 ---------- */
+  function filtered(){
+    var q = $("fSearch").value.trim().toLowerCase();
+    var st = $("fStatus").value, rk = $("fRisk").value, cat = $("fCat").value;
+    return state.items.filter(function(it){
+      if(st && it.status !== st) return false;
+      if(rk && it.risk !== rk) return false;
+      if(cat && it.cat !== cat) return false;
+      if(q){
+        var hay = (it.no+" "+it.req+" "+it.resp+" "+it.owner+" "+it.loc+" "+it.note).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function renderList(){
+    var rows = filtered();
+    var tb = $("tbody");
+    if(!state.items.length){
+      tb.innerHTML = '<tr><td colspan="8"><div class="empty"><b>清单还是空的</b>点「新增条目」自己加，或让助手解析招标文件后把清单粘贴进「导入」；想先看效果就点「载入示例」。</div></td></tr>';
+    } else if(!rows.length){
+      tb.innerHTML = '<tr><td colspan="8"><div class="empty"><b>没有符合条件的条目</b>调整筛选条件试试。</div></td></tr>';
+    } else {
+      tb.innerHTML = rows.map(function(it){
+        var done = it.status === "已落实";
+        return '<tr data-id="'+esc(it.id)+'"'+(done?' class="done"':'')+'>'+
+          '<td class="no">'+esc(it.no || "-")+'</td>'+
+          '<td><span class="tag">'+esc(it.cat)+'</span></td>'+
+          '<td><div class="req">'+esc(it.req || "（未填要求）")+'</div>'+
+            (it.resp ? '<div class="meta">响应：'+esc(it.resp)+'</div>' : '')+
+            (it.note ? '<div class="meta">备注：'+esc(it.note)+'</div>' : '')+'</td>'+
+          '<td>'+esc(it.loc || "-")+'</td>'+
+          '<td>'+esc(it.owner || "-")+'</td>'+
+          '<td><select data-act="status">'+STATUS.map(function(s){
+              return '<option'+(s===it.status?' selected':'')+'>'+s+'</option>'; }).join("")+'</select></td>'+
+          '<td><span class="tag r-'+esc(it.risk)+'">'+esc(it.risk)+'</span></td>'+
+          '<td><div class="rowact"><button data-act="edit">编辑</button><button data-act="del">删除</button></div></td>'+
+        '</tr>';
+      }).join("");
+    }
+    var total = state.items.length;
+    var cnt = {未落实:0, 进行中:0, 已落实:0, 不适用:0}, high = 0, highOpen = 0;
+    state.items.forEach(function(it){
+      cnt[it.status] = (cnt[it.status]||0) + 1;
+      if(it.risk === "高"){ high++; if(it.status !== "已落实" && it.status !== "不适用") highOpen++; }
+    });
+    $("chips").innerHTML =
+      '<span class="chip">共 <b>'+total+'</b> 条</span>'+
+      '<span class="chip">未落实 <b>'+cnt["未落实"]+'</b></span>'+
+      '<span class="chip">进行中 <b>'+cnt["进行中"]+'</b></span>'+
+      '<span class="chip done">已落实 <b>'+cnt["已落实"]+'</b></span>'+
+      '<span class="chip">不适用 <b>'+cnt["不适用"]+'</b></span>'+
+      '<span class="chip high">高风险未闭环 <b>'+highOpen+'</b>'+(high?' / 共 '+high:'')+'</span>';
+    $("nList").textContent = total;
+  }
+  function nextNo(){
+    var n = state.items.length + 1;
+    return "R-" + (n < 10 ? "0" + n : n);
+  }
+  function openModal(item){
+    editingId = item ? item.id : null;
+    $("modalTitle").textContent = item ? "编辑条目" : "新增条目";
+    $("f_no").value = item ? item.no : nextNo();
+    $("f_cat").value = item ? item.cat : "资格";
+    $("f_loc").value = item ? item.loc : "";
+    $("f_owner").value = item ? item.owner : "";
+    $("f_status").value = item ? item.status : "未落实";
+    $("f_risk").value = item ? item.risk : "中";
+    $("f_req").value = item ? item.req : "";
+    $("f_resp").value = item ? item.resp : "";
+    $("f_note").value = item ? item.note : "";
+    $("modal").classList.remove("hidden");
+    setTimeout(function(){ $("f_req").focus(); }, 30);
+  }
+  function closeModal(){ $("modal").classList.add("hidden"); editingId = null; }
+  function saveModal(){
+    var data = {no:$("f_no").value.trim(), cat:$("f_cat").value, loc:$("f_loc").value.trim(),
+      owner:$("f_owner").value.trim(), status:$("f_status").value, risk:$("f_risk").value,
+      req:$("f_req").value.trim(), resp:$("f_resp").value.trim(), note:$("f_note").value.trim()};
+    if(!data.req){ toast("请填写招标要求"); $("f_req").focus(); return; }
+    if(editingId){
+      state.items = state.items.map(function(it){ return it.id === editingId ? norm(Object.assign({}, it, data)) : it; });
+    } else {
+      data.id = uid();
+      state.items.push(norm(data));
+    }
+    save(); closeModal(); renderList(); toast("已保存");
+  }
+  function demoItems(){
+    return [
+      {no:"A-01", cat:"资格", req:"具有市政公用工程施工总承包二级及以上资质", loc:"第二章 2.1 资格要求", resp:"资质证书复印件（有效期至 2027-06）", owner:"商务-张工", status:"已落实", risk:"高", note:"核对证书有效期覆盖投标日"},
+      {no:"A-02", cat:"资格", req:"近三年至少 2 个合同额不低于 800 万元的类似项目业绩", loc:"第二章 2.3 业绩要求", resp:"业绩合同关键页 + 验收报告", owner:"商务-李工", status:"进行中", risk:"高", note:"缺 1 份验收报告，需业主盖章"},
+      {no:"S-01", cat:"实质性", req:"投标有效期 90 日历天", loc:"第三章 3.4", resp:"投标函附录中承诺 90 天", owner:"商务-张工", status:"未落实", risk:"中", note:""},
+      {no:"S-02", cat:"实质性", req:"投标保证金 10 万元，投标截止前到账", loc:"第一章 1.7", resp:"基本户转账并附回单", owner:"财务-王会计", status:"未落实", risk:"高", note:"建议提前 2 个工作日办理"},
+      {no:"T-01", cat:"评分", req:"技术方案需包含实施进度计划与里程碑（满分 8 分）", loc:"第五章 评分办法 T4", resp:"技术部分第 4 章，含甘特图与里程碑表", owner:"技术-陈工", status:"未落实", risk:"中", note:"需项目经理确认工期"},
+      {no:"F-01", cat:"格式", req:"投标文件正本 1 份、副本 4 份，密封并标明标段号", loc:"第六章 6.2", resp:"打印装订清单", owner:"综合-周姐", status:"未落实", risk:"中", note:""}
+    ];
+  }
+
+  /* ---------- 导出 / 导入 ---------- */
+  function mdEscape(s){ return str(s).replace(/\|/g, "\\|").replace(/\n/g, " "); }
+  function exportMd(){
+    var head = "# " + (state.proj.name || "投标响应清单") + "\n\n";
+    if(state.proj.deadline) head += "- 投标截止日期：" + state.proj.deadline + "\n";
+    head += "- 导出时间：" + new Date().toLocaleString("zh-CN") + "\n\n";
+    head += "| 编号 | 类别 | 招标要求 | 原文位置 | 响应材料 | 责任人 | 状态 | 风险 | 备注 |\n";
+    head += "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n";
+    var body = state.items.map(function(it){
+      return "| " + [it.no, it.cat, it.req, it.loc, it.resp, it.owner, it.status, it.risk, it.note]
+        .map(mdEscape).join(" | ") + " |";
+    }).join("\n");
+    download(fileSlug() + ".md", head + body + "\n", "text/markdown;charset=utf-8");
+  }
+  function csvCell(s){
+    s = str(s).replace(/\r?\n/g, " ");
+    return /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv(){
+    var head = ["编号","类别","招标要求","原文位置","响应材料","责任人","状态","风险","备注"];
+    var lines = [head.join(",")];
+    state.items.forEach(function(it){
+      lines.push([it.no,it.cat,it.req,it.loc,it.resp,it.owner,it.status,it.risk,it.note].map(csvCell).join(","));
+    });
+    download(fileSlug() + ".csv", "\ufeff" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+  }
+  function splitRow(line, sep){
+    if(sep === "|"){
+      var t = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+      return t.split("|").map(function(c){ return c.trim().replace(/\\\|/g, "|"); });
+    }
+    var out = [], cur = "", q = false;
+    for(var i=0;i<line.length;i++){
+      var ch = line[i];
+      if(q){
+        if(ch === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if(ch === '"'){ q = true; }
+      else if(ch === ","){ out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function(c){ return c.trim(); });
+  }
+  function parseImport(text){
+    var lines = str(text).split(/\r?\n/).filter(function(l){ return l.trim() !== ""; });
+    if(!lines.length) return [];
+    var sep = lines[0].indexOf("|") >= 0 ? "|" : ",";
+    var rows = lines.map(function(l){ return splitRow(l, sep); })
+                    .filter(function(r){ return !r.every(function(c){ return /^[\s\-:]*$/.test(c); }); });
+    if(!rows.length) return [];
+    var head = rows[0].map(function(h){ return h.replace(/\s/g,""); });
+    var keys = ["no","cat","req","loc","resp","owner","status","risk","note"];
+    var alias = {编号:"no",类别:"cat",招标要求:"req",要求:"req",原文位置:"loc",位置:"loc",响应材料:"resp",响应:"resp",
+                 责任人:"owner",状态:"status",风险:"risk",备注:"note"};
+    var map = head.map(function(h){ return alias[h] || null; });
+    var known = map.filter(Boolean).length >= 2;
+    var data = known ? rows.slice(1) : rows;
+    if(!known) map = keys.slice(0, Math.max.apply(null, data.map(function(r){ return r.length; })));
+    var out = [];
+    data.forEach(function(r){
+      var o = {};
+      r.forEach(function(cell, i){ if(map[i]) o[map[i]] = cell; });
+      if(str(o.req).trim() || str(o.no).trim()) out.push(norm(o));
+    });
+    return out;
+  }
+  function doImport(replace){
+    var items = parseImport($("importText").value);
+    if(!items.length){ toast("没解析到条目，请检查格式"); return; }
+    if(replace) state.items = items;
+    else state.items = state.items.concat(items);
+    save(); renderList();
+    $("importModal").classList.add("hidden"); $("importText").value = "";
+    toast((replace ? "覆盖导入 " : "追加导入 ") + items.length + " 条");
+  }
+
+  /* ---------- 自查 ---------- */
+  function renderCheck(){
+    var total = 0, done = 0;
+    var html = CHECK_GROUPS.map(function(g, gi){
+      var gt = g.items.length, gd = 0;
+      var rows = g.items.map(function(it, ii){
+        var key = gi + "-" + ii;
+        var isDone = !!state.checks[key];
+        total++; if(isDone){ done++; gd++; }
+        return '<label class="chk"><input type="checkbox" data-key="'+key+'"'+(isDone?' checked':'')+'>'+
+          '<span class="t'+(isDone?' done':'')+'">'+esc(it[0])+(it[1]?'<span class="hint">'+esc(it[1])+'</span>':'')+'</span>'+
+          '<input class="note" data-note="'+key+'" placeholder="备注" value="'+esc(state.notes[key]||'')+'"></label>';
+      }).join("");
+      var pct = gt ? Math.round(gd/gt*100) : 0;
+      return '<div class="group"><h3>'+esc(g.g)+'<span class="bar"><i style="width:'+pct+'%"></i></span>'+
+             '<span class="pct">'+gd+'/'+gt+'</span></h3>'+rows+'</div>';
+    }).join("");
+    $("checkGroups").innerHTML = html;
+    $("nCheck").textContent = (total ? Math.round(done/total*100) : 0) + "%";
+    document.querySelectorAll('#checkGroups input[type=checkbox]').forEach(function(cb){
+      cb.addEventListener("change", function(){
+        var k = cb.getAttribute("data-key");
+        if(cb.checked) state.checks[k] = true; else delete state.checks[k];
+        save(); renderCheck();
+      });
+    });
+    document.querySelectorAll('#checkGroups input[data-note]').forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var k = inp.getAttribute("data-note");
+        if(inp.value) state.notes[k] = inp.value; else delete state.notes[k];
+        save();
+      });
+    });
+  }
+  function exportCheck(){
+    var lines = ["# 递交前自查结果", ""];
+    if(state.proj.name) lines.push("- 项目：" + state.proj.name);
+    if(state.proj.deadline) lines.push("- 投标截止日期：" + state.proj.deadline);
+    lines.push("- 导出时间：" + new Date().toLocaleString("zh-CN"), "");
+    CHECK_GROUPS.forEach(function(g, gi){
+      lines.push("## " + g.g, "", "| 检查项 | 结果 | 备注 |", "| --- | --- | --- |");
+      g.items.forEach(function(it, ii){
+        var k = gi + "-" + ii;
+        lines.push("| " + mdEscape(it[0]) + " | " + (state.checks[k] ? "已确认" : "未确认") + " | " + mdEscape(state.notes[k]||"") + " |");
+      });
+      lines.push("");
+    });
+    download(fileSlug() + "-自查.md", lines.join("\n"), "text/markdown;charset=utf-8");
+  }
+
+  /* ---------- 顶部项目信息 ---------- */
+  function renderProj(){
+    $("projName").value = state.proj.name;
+    $("projDeadline").value = state.proj.deadline;
+    var el = $("countdown");
+    el.className = "countdown";
+    if(!state.proj.deadline){ el.textContent = "未设置截止日期"; return; }
+    var d = new Date(state.proj.deadline + "T23:59:59");
+    var diff = Math.ceil((d - new Date()) / 86400000);
+    if(diff < 0){ el.className = "countdown urgent"; el.innerHTML = "已过截止日期 <b>" + Math.abs(diff) + "</b> 天"; }
+    else if(diff === 0){ el.className = "countdown urgent"; el.innerHTML = "<b>今天</b>截止"; }
+    else if(diff <= 3){ el.className = "countdown urgent"; el.innerHTML = "还剩 <b>" + diff + "</b> 天"; }
+    else if(diff <= 7){ el.className = "countdown soon"; el.innerHTML = "还剩 <b>" + diff + "</b> 天"; }
+    else el.innerHTML = "还剩 <b>" + diff + "</b> 天";
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function switchTab(name){
+    if(!$("tab-" + name)) return;
+    document.querySelectorAll(".tab-btn").forEach(function(x){
+      x.classList.toggle("active", x.getAttribute("data-tab") === name);
+    });
+    document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+    $("tab-" + name).classList.add("active");
+    try{ history.replaceState(null, "", "#" + name); }catch(e){}
+  }
+
+  function bind(){
+    document.querySelectorAll(".tab-btn").forEach(function(b){
+      b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+    });
+    $("projName").addEventListener("input", function(){ state.proj.name = $("projName").value; save(); });
+    $("projDeadline").addEventListener("change", function(){ state.proj.deadline = $("projDeadline").value; save(); renderProj(); });
+
+    $("btnAdd").addEventListener("click", function(){ openModal(null); });
+    $("btnDemo").addEventListener("click", function(){
+      if(state.items.length && !confirm("载入示例会追加 6 条示例数据，确定继续？")) return;
+      state.items = state.items.concat(demoItems().map(norm));
+      save(); renderList(); toast("已载入示例");
+    });
+    $("btnImport").addEventListener("click", function(){ $("importModal").classList.remove("hidden"); $("importText").focus(); });
+    $("btnExportMd").addEventListener("click", function(){ if(!state.items.length){ toast("清单为空"); return; } exportMd(); });
+    $("btnExportCsv").addEventListener("click", function(){ if(!state.items.length){ toast("清单为空"); return; } exportCsv(); });
+    $("btnClear").addEventListener("click", function(){
+      if(!state.items.length) return;
+      if(!confirm("确定清空全部 " + state.items.length + " 条记录？此操作不可撤销，建议先导出备份。")) return;
+      state.items = []; save(); renderList(); toast("已清空");
+    });
+    ["fSearch","fStatus","fRisk","fCat"].forEach(function(id){
+      $(id).addEventListener("input", renderList);
+      $(id).addEventListener("change", renderList);
+    });
+    $("tbody").addEventListener("click", function(e){
+      var btn = e.target.closest("button[data-act]");
+      if(!btn) return;
+      var tr = btn.closest("tr"); if(!tr) return;
+      var id = tr.getAttribute("data-id");
+      var item = state.items.filter(function(x){ return x.id === id; })[0];
+      if(!item) return;
+      var act = btn.getAttribute("data-act");
+      if(act === "edit") openModal(item);
+      else if(act === "del"){
+        if(!confirm("删除条目「" + (item.no || item.req.slice(0,20)) + "」？")) return;
+        state.items = state.items.filter(function(x){ return x.id !== id; });
+        save(); renderList(); toast("已删除");
+      }
+    });
+    $("tbody").addEventListener("change", function(e){
+      var sel = e.target.closest("select[data-act=status]");
+      if(!sel) return;
+      var id = sel.closest("tr").getAttribute("data-id");
+      state.items.forEach(function(it){ if(it.id === id) it.status = sel.value; });
+      save(); renderList();
+    });
+    $("modalCancel").addEventListener("click", closeModal);
+    $("modalSave").addEventListener("click", saveModal);
+    $("modal").addEventListener("click", function(e){ if(e.target === $("modal")) closeModal(); });
+    $("importCancel").addEventListener("click", function(){ $("importModal").classList.add("hidden"); });
+    $("importAppend").addEventListener("click", function(){ doImport(false); });
+    $("importReplace").addEventListener("click", function(){
+      if(state.items.length && !confirm("覆盖导入会替换现有 " + state.items.length + " 条记录，确定？")) return;
+      doImport(true);
+    });
+    $("importModal").addEventListener("click", function(e){ if(e.target === $("importModal")) $("importModal").classList.add("hidden"); });
+    $("btnCheckExport").addEventListener("click", exportCheck);
+    $("btnCheckReset").addEventListener("click", function(){
+      if(!confirm("重置全部勾选和备注？")) return;
+      state.checks = {}; state.notes = {}; save(); renderCheck(); toast("已重置");
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ closeModal(); $("importModal").classList.add("hidden"); }
+      if((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("modal").classList.contains("hidden")) saveModal();
+    });
+  }
+
+  renderGuide();
+  renderTpl();
+  renderProj();
+  renderList();
+  renderCheck();
+  bind();
+  var startTab = (location.hash || "").replace(/^#/, "");
+  if(startTab) switchTab(startTab);
+})();
+</script>
+</body>
+</html>

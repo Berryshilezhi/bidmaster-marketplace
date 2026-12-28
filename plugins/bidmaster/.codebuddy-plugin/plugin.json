@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bidmaster",
+  "version": "1.0.0",
+  "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具",
+  "author": {
+    "name": "本地创建"
+  },
+  "keywords": ["标书", "投标", "招标文件", "合规检查", "响应核对", "tender", "bidding"],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "标书助手",
+          "en": "BidMaster"
+        },
+        "description": {
+          "zh": "解析招标文件、生成响应清单与标书目录、排查废标风险，并附带本地单页工作台",
+          "en": "Analyze tenders, build response checklists and bid outlines, catch disqualification risks, with a local workbench"
+        }
+      }
+    }
+  }
+}
