@@ -1,5 +1,7 @@
 # 标书助手 · BidMaster（bidmaster-marketplace）
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 给做标书的人用的一站式投标辅助工具包：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个离线单页工作台。
 
 **v2.0.0 起一套技能多端通用**：同一份 `SKILL.md` 技能包，既能作为 WorkBuddy 插件安装，也能直接装进 dsh（DeepSeek Harness）、Qwen Code、MiniMax Code、Claude Code、Codex CLI、Cursor、Gemini CLI 等支持 Agent Skills 的工具。
@@ -114,3 +116,7 @@ bidmaster-marketplace/
 - **dsh 不显示**：确认技能目录在 `~/.dsh/skills/<name>/SKILL.md`，重启 dsh。
 - **Qwen / MiniMax / Codex / Gemini 不显示**：确认装到了 `~/.qwen/skills/` 或 `~/.agents/skills/`，新开会话；用 `/skills` 查看。
 - **市场加载失败**：确认仓库根目录有 `.codebuddy-plugin/marketplace.json`，且对方能访问该仓库。
+
+## 开源许可
+
+本项目采用 **MIT License**，详见 [LICENSE](LICENSE)。可自由使用、修改、分发和商用，保留版权与许可声明即可。

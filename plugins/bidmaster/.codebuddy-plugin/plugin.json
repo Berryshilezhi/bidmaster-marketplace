@@ -6,7 +6,19 @@
   "author": {
     "name": "本地创建"
   },
-  "keywords": ["标书", "投标", "招标文件", "合规检查", "响应核对", "tender", "bidding", "agent-skills", "dsh", "qwen", "minimax"],
+  "keywords": [
+    "标书",
+    "投标",
+    "招标文件",
+    "合规检查",
+    "响应核对",
+    "tender",
+    "bidding",
+    "agent-skills",
+    "dsh",
+    "qwen",
+    "minimax"
+  ],
   "extensions": {
     "ai.workbuddy": {
       "schemaVersion": "1.0.0",
@@ -21,5 +33,6 @@
         }
       }
     }
-  }
+  },
+  "license": "MIT"
 }
