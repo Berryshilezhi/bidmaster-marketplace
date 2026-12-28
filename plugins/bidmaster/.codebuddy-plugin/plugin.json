@@ -1,12 +1,12 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bidmaster",
-  "version": "1.0.0",
-  "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具",
+  "version": "2.0.0",
+  "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具（WorkBuddy 插件 + 通用 Agent Skills，dsh / Qwen Code / MiniMax Code / Claude Code / Codex / Cursor / Gemini CLI 均可使用）",
   "author": {
     "name": "本地创建"
   },
-  "keywords": ["标书", "投标", "招标文件", "合规检查", "响应核对", "tender", "bidding"],
+  "keywords": ["标书", "投标", "招标文件", "合规检查", "响应核对", "tender", "bidding", "agent-skills", "dsh", "qwen", "minimax"],
   "extensions": {
     "ai.workbuddy": {
       "schemaVersion": "1.0.0",
@@ -16,8 +16,8 @@
           "en": "BidMaster"
         },
         "description": {
-          "zh": "解析招标文件、生成响应清单与标书目录、排查废标风险，并附带本地单页工作台",
-          "en": "Analyze tenders, build response checklists and bid outlines, catch disqualification risks, with a local workbench"
+          "zh": "6 个技能覆盖投标全流程：解析招标文件、生成响应清单与标书目录、起草正文、排查废标风险、沉淀企业资料，并附带离线单页工作台；同一套技能也可装进 dsh / Qwen / MiniMax 等主流 AI 工具",
+          "en": "Six skills covering the full bidding workflow: analyze tenders, build response checklists and bid outlines, draft content, catch disqualification risks, manage company profiles, with an offline workbench; the same skills also run in dsh, Qwen Code, MiniMax Code and other Agent Skills hosts"
         }
       }
     }

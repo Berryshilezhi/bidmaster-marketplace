@@ -1,17 +1,20 @@
 # 标书助手 · BidMaster
 
-给做标书的人用的一站式投标辅助插件：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个本地单页工作台。
+给做标书的人用的一站式投标辅助插件：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个离线单页工作台。
+
+**v2.0.0 起同一套技能可跨工具使用**：作为 WorkBuddy 插件安装时是完整插件；把 `skills/` 复制到 dsh（`~/.dsh/skills/`）、Qwen Code（`~/.qwen/skills/`）、MiniMax Code（`~/.agents/skills/`）等宿主也能直接用。
 
 ## 包含的组件
 
 | 类型 | 名称 | 作用 |
 |---|---|---|
+| 技能 | `bidmaster` | 总入口：判断阶段并路由到专项技能 |
 | 技能 | `tender-analysis` | 招标文件解析与响应核对 |
 | 技能 | `bid-drafting` | 标书目录与正文起草 |
-| 技能 | `bid-compliance-check` | 合规质检与废标排查 |
+| 技能 | `bid-compliance-check` | 合规质检与废标排查（五层核查） |
 | 技能 | `company-profile` | 企业资料与模板复用 |
-| 技能 | `bidmaster-workbench` | 本地工作台使用指南与联动 |
-| 资源 | `assets/workbench.html` | 离线单页工作台（使用指南 / 响应清单 / 废标自查 / 模板速查） |
+| 技能 | `bidmaster-workbench` | 离线工作台使用指南与联动 |
+| 资源 | `skills/bidmaster-workbench/assets/workbench.html` | 离线单页工作台（使用指南 / 响应清单 / 废标自查 / 模板速查） |
 
 **无连接器、无命令行工具、无需任何授权**，装好即可用。所有文件都在本机处理，不上传。
 
@@ -19,11 +22,12 @@
 
 1. 在 WorkBuddy 的插件管理里启用「标书助手」（已注册到本地市场 `workbuddy-plugins-local`）。
 2. 直接用大白话提需求，例如：
+   - “帮我做标书”（自动进入总入口 `bidmaster`）
    - “帮我看看这份招标文件，提取评分标准和废标条款”
    - “按评分标准生成标书目录”
    - “检查这份标书有没有废标风险”
    - “建一个公司资质库”
-3. 打开工作台：双击插件目录下的 `assets/workbench.html`（纯本地页面，数据保存在浏览器 localStorage）。
+3. 打开工作台：双击 `skills/bidmaster-workbench/assets/workbench.html`（纯本地页面，数据保存在浏览器 localStorage）。
 
 推荐流程：解析招标文件 → 把响应清单导入工作台跟踪 → 起草目录与正文 → 备齐资质业绩 → 成稿质检 → 递交前自查。
 
@@ -31,12 +35,31 @@
 
 ```
 bidmaster/
-├── .codebuddy-plugin/plugin.json     插件清单
-├── skills/                           5 个技能
-├── assets/workbench.html             本地单页工作台
-├── ai.workbuddy/assets/icon.svg      图标（可替换）
+├── .codebuddy-plugin/plugin.json              插件清单
+├── skills/                                    6 个技能（每个含 SKILL.md，按需附带 references/ 或 assets/）
+│   ├── bidmaster/
+│   ├── tender-analysis/references/
+│   ├── bid-drafting/references/
+│   ├── bid-compliance-check/references/
+│   ├── company-profile/references/
+│   └── bidmaster-workbench/assets/workbench.html
+├── ai.workbuddy/assets/icon.svg               图标（可替换）
 └── README.md
 ```
+
+## 跨工具使用
+
+| 工具 | 技能目录 |
+|---|---|
+| WorkBuddy（全局） | `~/.workbuddy/skills/<技能名>/`（或作为插件安装） |
+| dsh（DeepSeek Harness） | `~/.dsh/skills/<技能名>/` |
+| Qwen Code | `~/.qwen/skills/<技能名>/`（也读 `~/.agents/skills/`） |
+| MiniMax Code / Codex CLI | `~/.agents/skills/<技能名>/` |
+| Claude Code | `~/.claude/skills/<技能名>/` |
+| Cursor | `~/.cursor/skills/<技能名>/` |
+| Gemini CLI | `~/.gemini/skills/<技能名>/`（或 `~/.agents/skills/`） |
+
+仓库根目录 `tools/install.py --target <平台>` 可一键安装；技能正文全部为工具无关写法，不依赖特定宿主的工具名。
 
 ## 数据与安全
 
@@ -50,7 +73,7 @@ bidmaster/
 
 - **接招标/采购平台**：新增 `mcp.json`（服务运行配置）+ `plugin.json` 中 `connectors[]`（展示与授权），如需 API Key 再加 `ai.workbuddy/token-schema.json`。
 - **接内部资料库/CRM**：同上，用 `token` 授权方式由用户填写密钥，包内不写任何凭据。
-- **规则与模板沉淀**：技能正文与 `assets/` 下的模板可随时按行业扩充。
+- **规则与模板沉淀**：各技能的 `references/` 与工作台模板可随时按行业扩充。
 - 修改插件后需提升 `version`（修复升修订号、新增组件升次版本号、破坏性变更升主版本号）并重新注册才会生效。
 
 ## 免责声明
