@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "bidmaster",
+  "displayName": "标书助手 BidMaster",
+  "version": "2.3.0",
+  "description": "解析招标文件、生成响应清单、起草标书目录与正文、复算分项报价、排查废标风险、沉淀企业资料，并附带离线单页工作台。",
+  "author": "Berryshilezhi",
+  "icon": "icon.png",
+  "category": "Business",
+  "exampleQueries": [
+    "帮我看看这份招标文件，提取评分标准和废标条款",
+    "按评分标准生成标书目录，并起草技术方案",
+    "检查这份标书有没有废标风险"
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": [
+    "skills/bidmaster/SKILL.md",
+    "skills/tender-analysis/SKILL.md",
+    "skills/bid-drafting/SKILL.md",
+    "skills/bid-price-check/SKILL.md",
+    "skills/bid-compliance-check/SKILL.md",
+    "skills/company-profile/SKILL.md",
+    "skills/bidmaster-workbench/SKILL.md"
+  ]
+}

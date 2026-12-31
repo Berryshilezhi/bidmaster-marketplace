@@ -1,0 +1,29 @@
+{
+  "name": "bidmaster",
+  "version": "2.3.0",
+  "description": "标书助手：招标解析、制造业资料匹配、投标起草、独立报价核查、合规复检及离线多项目工作台。",
+  "author": {
+    "name": "Berryshilezhi",
+    "url": "https://github.com/Berryshilezhi"
+  },
+  "homepage": "https://github.com/Berryshilezhi/bidmaster-marketplace",
+  "license": "LicenseRef-MITNC-1.0",
+  "keywords": [
+    "标书",
+    "投标",
+    "招标文件",
+    "合规检查",
+    "响应核对",
+    "tender",
+    "bidding",
+    "kimi"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "标书助手 BidMaster",
+    "shortDescription": "招标解析、标书起草、独立核价与合规复检，附离线工作台",
+    "longDescription": "7 个技能覆盖投标全流程：招标文件解析与响应清单、标书目录与正文起草、分项与逐型号报价复算、五层合规质检与废标排查、企业资料与模板台账、离线单页工作台。纯本地运行，无连接器、无需授权。",
+    "developerName": "Berryshilezhi",
+    "websiteURL": "https://github.com/Berryshilezhi/bidmaster-marketplace"
+  }
+}

@@ -6,7 +6,10 @@
   workbuddy  WorkBuddy 插件（注册本地市场 + 缓存 + 启用记录，完整插件形态）
   dsh        DeepSeek Harness（~/.dsh/skills/）
   qwen       Qwen Code（~/.qwen/skills/）
+  zcode      智谱 ZCode / GLM（~/.zcode/skills/）
   minimax    MiniMax Code（~/.agents/skills/，MiniMax Code 会扫描该目录）
+  kimi       Kimi Code CLI（~/.kimi-code/skills/）
+  trae       TRAE（~/.trae/skills/；国内版为 ~/.trae-cn/skills/，用 --target trae-cn）
   claude     Claude Code（~/.claude/skills/）
   codex      Codex CLI（~/.agents/skills/）
   cursor     Cursor（~/.cursor/skills/）
@@ -22,6 +25,8 @@
   python tools/install.py --target qwen --scope project --project-dir D:/my-bid   # 装进项目 .agents/skills/
   python tools/install.py --target all --uninstall     # 卸载（只删本插件的 7 个技能）
   加 --dry-run 只预览不改动；加 --home <目录> 可改用户主目录（测试用）。
+
+说明：火山方舟 ArkClaw / 豆包生态走网页上传，不读本机目录，用 tools/pack_platforms.py 出的单技能 ZIP。
 """
 
 import argparse
@@ -43,7 +48,11 @@ IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "Thumbs.db"
 SKILL_DIRS = {
     "dsh": (".dsh", "skills"),
     "qwen": (".qwen", "skills"),
+    "zcode": (".zcode", "skills"),
     "minimax": (".agents", "skills"),
+    "kimi": (".kimi-code", "skills"),
+    "trae": (".trae", "skills"),
+    "trae-cn": (".trae-cn", "skills"),
     "agents": (".agents", "skills"),
     "claude": (".claude", "skills"),
     "codex": (".agents", "skills"),
@@ -54,13 +63,18 @@ DETECT_MARKERS = {
     "workbuddy": ".workbuddy",
     "dsh": ".dsh",
     "qwen": ".qwen",
+    "zcode": ".zcode",
+    "kimi": ".kimi-code",
+    "trae": ".trae",
+    "trae-cn": ".trae-cn",
     "claude": ".claude",
     "codex": ".codex",
     "cursor": ".cursor",
     "gemini": ".gemini",
     "minimax": ".agents",
 }
-ALL_TARGETS = ["workbuddy", "dsh", "qwen", "minimax", "claude", "codex", "cursor", "gemini"]
+ALL_TARGETS = ["workbuddy", "dsh", "qwen", "zcode", "minimax", "kimi", "trae", "trae-cn",
+               "claude", "codex", "cursor", "gemini"]
 
 
 def stamp() -> str:
@@ -308,9 +322,9 @@ def detect_targets(home: Path, config_dir: Path):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="把标书助手 BidMaster 安装到 WorkBuddy / dsh / Qwen / MiniMax 等 AI 工具")
+    ap = argparse.ArgumentParser(description="把标书助手 BidMaster 安装到 WorkBuddy / dsh / Qwen / ZCode / MiniMax / Kimi / TRAE 等 AI 工具")
     ap.add_argument("--target", default="auto",
-                    help="平台：auto（默认）/ all / workbuddy / dsh / qwen / minimax / claude / codex / cursor / gemini / agents，可用逗号分隔多个")
+                    help="平台：auto（默认）/ all / workbuddy / dsh / qwen / zcode / minimax / kimi / trae / trae-cn / claude / codex / cursor / gemini / agents，可用逗号分隔多个")
     ap.add_argument("--scope", choices=["user", "project"], default="user", help="技能安装范围：user（全局，默认）或 project（项目 .agents/skills）")
     ap.add_argument("--project-dir", default=".", help="--scope project 时的项目目录（默认当前目录）")
     ap.add_argument("--config-dir", default=None, help="WorkBuddy 配置目录（默认 ~/.workbuddy 或 WORKBUDDY_CONFIG_DIR）")

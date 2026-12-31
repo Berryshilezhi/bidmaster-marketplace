@@ -2,7 +2,9 @@
 
 给做标书的人用的一站式投标辅助插件：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个离线单页工作台。
 
-**v2.0.0 起同一套技能可跨工具使用**：作为 WorkBuddy 插件安装时是完整插件；把 `skills/` 复制到 dsh（`~/.dsh/skills/`）、Qwen Code（`~/.qwen/skills/`）、MiniMax Code（`~/.agents/skills/`）等宿主也能直接用。
+**v2.0.0 起同一套技能可跨工具使用**：作为 WorkBuddy 插件安装时是完整插件；把 `skills/` 复制到 dsh（`~/.dsh/skills/`）、Qwen Code（`~/.qwen/skills/`）、智谱 ZCode（`~/.zcode/skills/`）、Kimi Code CLI（`~/.kimi-code/skills/`）、TRAE（`~/.trae/skills/`）、MiniMax Code（`~/.agents/skills/`）等宿主也能直接用。
+
+**v2.3.0 起本目录同时带四份平台清单**，各平台可按原生插件形态安装，无需只靠拷贝技能目录。
 
 ## 包含的组件
 
@@ -36,8 +38,12 @@
 
 ```
 bidmaster/
-├── .codebuddy-plugin/plugin.json              插件清单
-├── skills/                                    7 个技能（每个含 SKILL.md，按需附带 references/ 或 assets/）
+├── plugin.json                          Agent Plugins 1.0.0 根清单（Qwen Code / TRAE 轻量版）
+├── kimi.plugin.json                     Kimi Code CLI 清单
+├── .zcode-plugin/plugin.json            智谱 ZCode（GLM）清单
+├── .minimax-plugin/plugin.json          MiniMax Code 清单
+├── .codebuddy-plugin/plugin.json        WorkBuddy 清单
+├── skills/                              7 个技能（每个含 SKILL.md，按需附带 references/ 或 assets/）
 │   ├── bidmaster/
 │   ├── tender-analysis/references/
 │   ├── bid-price-check/scripts/
@@ -45,23 +51,27 @@ bidmaster/
 │   ├── bid-compliance-check/references/
 │   ├── company-profile/references/
 │   └── bidmaster-workbench/assets/workbench.html
-├── ai.workbuddy/assets/icon.svg               图标（可替换）
+├── icon.png                             PNG 图标（tools/make_icon.py 生成）
+├── ai.workbuddy/assets/icon.svg         SVG 图标（可替换）
 └── README.md
 ```
 
 ## 跨工具使用
 
-| 工具 | 技能目录 |
-|---|---|
-| WorkBuddy（全局） | `~/.workbuddy/skills/<技能名>/`（或作为插件安装） |
-| dsh（DeepSeek Harness） | `~/.dsh/skills/<技能名>/` |
-| Qwen Code | `~/.qwen/skills/<技能名>/`（也读 `~/.agents/skills/`） |
-| MiniMax Code / Codex CLI | `~/.agents/skills/<技能名>/` |
-| Claude Code | `~/.claude/skills/<技能名>/` |
-| Cursor | `~/.cursor/skills/<技能名>/` |
-| Gemini CLI | `~/.gemini/skills/<技能名>/`（或 `~/.agents/skills/`） |
+| 工具 | 形态 | 位置 / 方式 |
+|---|---|---|
+| WorkBuddy | 插件 | `~/.workbuddy/skills/<技能名>/`（或作为插件安装） |
+| Qwen Code | Agent Plugins 插件 | `qwen extensions install ./plugins/bidmaster`；或 `~/.qwen/skills/` |
+| TRAE 轻量版 | Agent Plugins 插件包 | 上传 `BidMaster-AgentPlugins-v<版本>.zip` |
+| TRAE / TRAE 国内版 | 技能 | `~/.trae/skills/`、`~/.trae-cn/skills/` |
+| 智谱 ZCode（GLM） | 插件 | 插件市场添加本仓库；或 `~/.zcode/skills/` |
+| Kimi Code CLI | 插件 | `/plugins install <路径或仓库>`；或 `~/.kimi-code/skills/` |
+| MiniMax Code | 插件包 | 投稿表单上传 `BidMaster-MiniMax-v<版本>.zip`；或 `~/.agents/skills/` |
+| dsh（DeepSeek Harness） | 技能 | `~/.dsh/skills/<技能名>/` |
+| 火山方舟 ArkClaw / 豆包生态 | 单技能 ZIP | 技能中心逐个上传 `arkclaw/` 下的 7 个 ZIP |
+| Claude Code / Codex CLI / Cursor / Gemini CLI | 技能 | `~/.claude/skills/`、`~/.agents/skills/`、`~/.cursor/skills/`、`~/.gemini/skills/` |
 
-仓库根目录 `tools/install.py --target <平台>` 可一键安装；技能正文全部为工具无关写法，不依赖特定宿主的工具名。
+仓库根目录 `tools/install.py --target <平台>` 可一键安装技能目录；`tools/pack_platforms.py` 产出各平台分发包。技能正文全部为工具无关写法，不依赖特定宿主的工具名。
 
 ## 数据与安全
 

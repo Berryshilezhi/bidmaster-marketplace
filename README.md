@@ -4,21 +4,25 @@
 
 给做标书的人用的一站式投标辅助工具包：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个离线单页工作台。
 
-**v2.0.0 起一套技能多端通用**：同一份 `SKILL.md` 技能包，既能作为 WorkBuddy 插件安装，也能直接装进 dsh（DeepSeek Harness）、Qwen Code、MiniMax Code、Claude Code、Codex CLI、Cursor、Gemini CLI 等支持 Agent Skills 的工具。
+**v2.0.0 起一套技能多端通用**：同一份 `SKILL.md` 技能包，既能作为 WorkBuddy 插件安装，也能直接装进 dsh（DeepSeek Harness）、Qwen Code、智谱 ZCode（GLM）、MiniMax Code、Kimi Code CLI、TRAE 等支持 Agent Skills 的工具。
+
+**v2.3.0 起提供各平台原生插件形态**：仓库里的 `plugins/bidmaster/` 同时带 Agent Plugins 1.0.0 根清单、Kimi、ZCode、MiniMax 四种 manifest，`python tools/pack_platforms.py` 一条命令打出各平台分发包。
 
 ## 支持的平台
 
-| 平台 | 安装位置 | 安装方式 |
+| 平台 | 形态 | 安装位置 / 方式 |
 |---|---|---|
-| **WorkBuddy** | 插件市场 `workbuddy-plugins-local` | `python tools/install.py --target workbuddy`（或添加本仓库为 Git 市场） |
-| **dsh**（DeepSeek Harness） | `~/.dsh/skills/` | `python tools/install.py --target dsh` |
-| **Qwen Code** | `~/.qwen/skills/`（也读 `~/.agents/skills/`） | `python tools/install.py --target qwen` |
-| **MiniMax Code** | `~/.agents/skills/`（也读 `~/.claude/skills/`、`~/.codex/skills/`） | `python tools/install.py --target minimax` |
-| **Claude Code** | `~/.claude/skills/` | `python tools/install.py --target claude` |
-| **Codex CLI** | `~/.agents/skills/` | `python tools/install.py --target codex` |
-| **Cursor** | `~/.cursor/skills/`（或项目 `.agents/skills/`） | `python tools/install.py --target cursor` |
-| **Gemini CLI** | `~/.gemini/skills/`（或 `~/.agents/skills/`） | `python tools/install.py --target gemini` |
-| 任意 Agent Skills 宿主 | `~/.agents/skills/` 或项目 `.agents/skills/` | `python tools/install.py --target agents` |
+| **WorkBuddy** | 插件 | 插件市场 `workbuddy-plugins-local`；`python tools/install.py --target workbuddy`（或添加本仓库为 Git 市场） |
+| **Qwen Code** | Agent Plugins 1.0.0 插件 | `qwen extensions install ./plugins/bidmaster`；或技能目录 `~/.qwen/skills/` |
+| **TRAE 轻量版** | Agent Plugins 1.0.0 插件包 | 扩展 → 插件 → 上传插件包（`BidMaster-AgentPlugins-v2.3.0.zip`） |
+| **TRAE / TRAE 国内版** | 技能 | `~/.trae/skills/`、`~/.trae-cn/skills/`；`--target trae` / `--target trae-cn` |
+| **智谱 ZCode（GLM）** | 插件 | 插件市场 → 添加插件市场 → 填本仓库地址；或技能目录 `~/.zcode/skills/` |
+| **MiniMax Code** | 插件包 | 投稿表单上传 `BidMaster-MiniMax-v2.3.0.zip`；或技能目录 `~/.agents/skills/` |
+| **Kimi Code CLI** | 插件 | `/plugins install <本仓库或插件目录>`；或技能目录 `~/.kimi-code/skills/` |
+| **DeepSeek Harness（dsh）** | 技能 | `~/.dsh/skills/`；`python tools/install.py --target dsh` |
+| **火山方舟 ArkClaw / 豆包生态** | 单技能 ZIP | 技能中心 → 上传技能，逐个上传 `arkclaw/` 下的 7 个 ZIP |
+| Claude Code / Codex CLI / Cursor / Gemini CLI | 技能 | `~/.claude/skills/`、`~/.agents/skills/`、`~/.cursor/skills/`、`~/.gemini/skills/` |
+| 任意 Agent Skills 宿主 | 技能 | `~/.agents/skills/` 或项目 `.agents/skills/` |
 
 ## 一条命令装全部
 
@@ -29,7 +33,7 @@ cd bidmaster-marketplace
 python tools/install.py --list          # 看支持的平台和安装位置
 python tools/install.py                 # 自动检测本机已装的工具并安装
 python tools/install.py --target all    # 全部平台都装一份
-python tools/install.py --target dsh,qwen,minimax
+python tools/install.py --target dsh,qwen,zcode,kimi,trae
 python tools/install.py --target workbuddy
 python tools/install.py --target qwen --scope project --project-dir D:/my-bid   # 装进项目 .agents/skills/
 python tools/install.py --target all --uninstall   # 卸载（只删这 7 个技能）
@@ -37,17 +41,38 @@ python tools/install.py --target all --uninstall   # 卸载（只删这 7 个技
 
 脚本只用 Python 标准库；改动任何文件前自动备份。`--dry-run` 可先预览。
 
+## 打各平台分发包
+
+```bash
+python tools/pack_platforms.py          # 输出到仓库同级 BidMaster-PlatformPacks-v<版本>/
+python tools/make_icon.py               # 重新生成 plugins/bidmaster/icon.png（纯标准库）
+```
+
+| 目录 | 内容 | 用途 |
+|---|---|---|
+| `agent-plugins/` | 根 `plugin.json` + `skills/` | Qwen Code 扩展安装、TRAE 轻量版上传插件包 |
+| `kimi/` | `kimi.plugin.json` + `skills/` | Kimi Code CLI `/plugins install` |
+| `minimax/` | 根直接含 `.minimax-plugin/plugin.json` | MiniMax Code 投稿表单（ZIP 不套外层目录） |
+| `zcode/` | `.zcode-plugin/plugin.json` + `skills/` | 智谱 ZCode 插件市场 |
+| `arkclaw/` | 7 个单技能 ZIP | 火山方舟 ArkClaw / 豆包生态逐个上传技能 |
+| `dsh/` | 7 个技能目录 + LICENSE | DeepSeek Harness 解压到 `~/.dsh/skills/` |
+
+打包脚本写完每个 ZIP 立即回读校验（CRC、条目集合、清单字段、命名规则、图标格式），任一项不符即报错退出。
+
 ## 手动安装（不用脚本）
 
 **WorkBuddy**：把 `plugins/bidmaster/` 复制到
-`~/.workbuddy/plugins/marketplaces/workbuddy-plugins-local/bidmaster/`，并确认该目录下 `.codebuddy-plugin/marketplace.json` 的 `plugins` 里有 `{"name":"bidmaster","source":"./bidmaster","version":"2.2.2"}`；重启 WorkBuddy 后在插件页面安装/启用。
+`~/.workbuddy/plugins/marketplaces/workbuddy-plugins-local/bidmaster/`，并确认该目录下 `.codebuddy-plugin/marketplace.json` 的 `plugins` 里有 `{"name":"bidmaster","source":"./bidmaster","version":"2.3.0"}`；重启 WorkBuddy 后在插件页面安装/启用。
 
 **其他工具**：把 `skills/` 里的 7 个文件夹复制到对应目录即可：
 
 | 工具 | 复制到 |
 |---|---|
-| dsh | `~/.dsh/skills/` |
+| dsh（DeepSeek Harness） | `~/.dsh/skills/` |
 | Qwen Code | `~/.qwen/skills/` |
+| 智谱 ZCode（GLM） | `~/.zcode/skills/` |
+| Kimi Code CLI | `~/.kimi-code/skills/` |
+| TRAE / TRAE 国内版 | `~/.trae/skills/`、`~/.trae-cn/skills/` |
 | MiniMax Code / Codex / 通用 | `~/.agents/skills/` |
 | Claude Code | `~/.claude/skills/` |
 | Cursor | `~/.cursor/skills/` 或项目 `.agents/skills/` |
@@ -74,13 +99,20 @@ python tools/install.py --target all --uninstall   # 卸载（只删这 7 个技
 bidmaster-marketplace/
 ├── .codebuddy-plugin/marketplace.json      WorkBuddy 市场清单（根目录）
 ├── plugins/bidmaster/                      插件本体（唯一来源）
-│   ├── .codebuddy-plugin/plugin.json       插件清单（name / version）
+│   ├── plugin.json                         Agent Plugins 1.0.0 根清单（Qwen Code / TRAE 轻量版）
+│   ├── kimi.plugin.json                    Kimi Code CLI 清单
+│   ├── .zcode-plugin/plugin.json           智谱 ZCode（GLM）清单
+│   ├── .minimax-plugin/plugin.json         MiniMax Code 清单
+│   ├── .codebuddy-plugin/plugin.json       WorkBuddy 清单（name / version）
 │   ├── skills/                             7 个技能（含 references/ 与工作台 assets/）
-│   ├── ai.workbuddy/assets/icon.svg        图标
+│   ├── icon.png                            PNG 图标（由 tools/make_icon.py 生成）
+│   ├── ai.workbuddy/assets/icon.svg        SVG 图标
 │   └── README.md
 ├── skills/                                 根目录镜像（由 tools/sync_skills.py 生成，勿手改）
 ├── tools/
-│   ├── install.py                          多平台安装器（WorkBuddy / dsh / qwen / minimax / claude / codex / cursor / gemini）
+│   ├── install.py                          多平台安装器（含 dsh / qwen / zcode / minimax / kimi / trae）
+│   ├── pack_platforms.py                   各平台分发包打包 + 回读校验
+│   ├── make_icon.py                        图标 PNG 生成（纯标准库）
 │   ├── sync_skills.py                      插件技能 → 根目录 skills/ 同步
 │   └── install_local.py                    旧版：只注册到 WorkBuddy 本地市场
 └── README.md
@@ -89,6 +121,14 @@ bidmaster-marketplace/
 ## 在别的电脑上使用（WorkBuddy 便携包）
 
 Windows 同事使用单独分发的 `BidMaster-SkillPack-v2.2.2.zip`，先备份原项目，完整解压后双击 `install-windows.bat`，待出现成功提示后彻底退出并重启，再开新会话。不要在目录联接的开发机运行此安装包。
+
+## v2.3.0 多平台插件
+
+- **新增四份平台清单**：`plugin.json`（Agent Plugins 1.0.0，Qwen Code 与 TRAE 轻量版直接吃）、`kimi.plugin.json`、`.zcode-plugin/plugin.json`、`.minimax-plugin/plugin.json`。技能正文一字未改，7 个技能仍是唯一来源。
+- **新增 `tools/pack_platforms.py`**：一条命令产出六类分发包，每个 ZIP 写完即回读校验；MiniMax 包按其要求把清单直接放在 ZIP 根、不套外层目录、路径全 ASCII；ArkClaw / 豆包生态按“一次一个技能、单顶层目录”出 7 个 ZIP。
+- **新增 `tools/make_icon.py`**：MiniMax 等市场只收 png/jpg/webp，用纯标准库把 SVG 图标光栅化成 256×256 PNG，可复现、可校验。
+- **安装器扩展**：`--target` 新增 `zcode`、`kimi`、`trae`、`trae-cn`，自动检测同步识别。
+- 校验：`tools/sync_skills.py --check`（17 文件一致）、`node tools/test_workbench.cjs`（工作台回归通过）、清单 JSON 与命名规则校验、打包回读校验均通过。
 
 ## v2.2.2 章节定位
 
@@ -128,21 +168,28 @@ Windows 同事使用单独分发的 `BidMaster-SkillPack-v2.2.2.zip`，先备份
 ## 更新流程
 
 1. 只改 `plugins/bidmaster/` 里的内容（唯一来源）。
-2. **提升 `plugins/bidmaster/.codebuddy-plugin/plugin.json` 的 `version`**，并同步 `.codebuddy-plugin/marketplace.json` 里的 `version`。
+2. **提升 `plugins/bidmaster/.codebuddy-plugin/plugin.json` 的 `version`**，并同步 `.codebuddy-plugin/marketplace.json`、`plugin.json`、`kimi.plugin.json`、`.zcode-plugin/plugin.json`、`.minimax-plugin/plugin.json` 里的 `version`（五处必须一致）。
 3. 运行 `python tools/sync_skills.py` 同步根目录 `skills/`。
-4. 提交并推送；对方更新市场 / 重新运行 `tools/install.py` 后生效。
+4. 提交前必过：`python -X utf8 tools/sync_skills.py --check`、`node tools/test_workbench.cjs`、`python -X utf8 tools/make_icon.py --check`、`git diff --check`。
+5. 提交并推送；对方更新市场 / 重新运行 `tools/install.py` 后生效。
 
 ## 注意事项
 
 - 插件安装后会被复制到缓存目录，包内不能引用插件目录之外的路径（本插件全部自包含）。
 - 不要把任何密钥、令牌、证书写进仓库；本插件无连接器、无命令行工具、不需要凭据。
 - 工作台是纯本地页面，数据保存在使用者自己浏览器的 localStorage，不会随仓库同步。
+- **真实投标文件、公司名、报价、证照、客户信息一律不进仓库和任何分发包。**
 
 ## 常见问题
 
 - **WorkBuddy 技能不显示**：确认 `~/.workbuddy/skills/` 或插件已启用；核对实际安装目录，重启后新建会话，不删除整个缓存。
 - **dsh 不显示**：确认技能目录在 `~/.dsh/skills/<name>/SKILL.md`，重启 dsh。
-- **Qwen / MiniMax / Codex / Gemini 不显示**：确认装到了 `~/.qwen/skills/` 或 `~/.agents/skills/`，新开会话；用 `/skills` 查看。
+- **Qwen / ZCode / Kimi / TRAE / MiniMax / Codex / Gemini 不显示**：确认装到了对应技能目录（见上表），新开会话；用 `/skills` 查看。
+- **Qwen Code 装插件**：`qwen extensions install ./plugins/bidmaster`，或直接指向 GitHub 仓库；Qwen 原生吃 Agent Plugins 1.0.0，不会改写包内文件。
+- **Kimi 装插件**：`/plugins install <路径或仓库地址>`；装完在 `/plugins` 的 Installed 里启用，技能以 `bidmaster:<技能名>` 调用。
+- **ZCode 装插件**：插件市场 → 添加 → 添加插件市场 → 填本仓库地址，在「个人」分段里安装。
+- **MiniMax 上架**：用 `minimax/` 目录下的 ZIP 走投稿表单，ZIP 根必须直接含 `.minimax-plugin/plugin.json`。
+- **ArkClaw / 豆包生态**：用 `arkclaw/` 下 7 个 ZIP 逐个上传，一次一个技能。
 - **市场加载失败**：确认仓库根目录有 `.codebuddy-plugin/marketplace.json`，且对方能访问该仓库。
 
 ## 开源许可

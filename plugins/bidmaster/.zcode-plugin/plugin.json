@@ -1,0 +1,23 @@
+{
+  "name": "bidmaster",
+  "version": "2.3.0",
+  "description": "标书助手：招标解析、制造业资料匹配、投标起草、独立报价核查、合规复检及离线多项目工作台。",
+  "author": {
+    "name": "Berryshilezhi",
+    "url": "https://github.com/Berryshilezhi"
+  },
+  "homepage": "https://github.com/Berryshilezhi/bidmaster-marketplace",
+  "repository": "https://github.com/Berryshilezhi/bidmaster-marketplace",
+  "license": "LicenseRef-MITNC-1.0",
+  "keywords": [
+    "标书",
+    "投标",
+    "招标文件",
+    "合规检查",
+    "响应核对",
+    "tender",
+    "bidding",
+    "zcode"
+  ],
+  "skills": "skills"
+}

@@ -6,7 +6,7 @@
       "name": "bidmaster",
       "source": "./plugins/bidmaster",
       "description": "标书助手：招标解析、制造业资料匹配、投标起草、独立报价核查、合规复检及离线多项目工作台。",
-      "version": "2.2.2"
+      "version": "2.3.0"
     }
   ]
 }
