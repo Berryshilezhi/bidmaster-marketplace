@@ -5,8 +5,8 @@
     {
       "name": "bidmaster",
       "source": "./plugins/bidmaster",
-      "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具（v2 起同时兼容 dsh / Qwen Code / MiniMax Code / Claude Code / Codex / Cursor / Gemini CLI 等 Agent Skills 宿主）",
-      "version": "2.1.1"
+      "description": "标书助手：招标解析、制造业资料匹配、投标起草、独立报价核查、合规复检及离线多项目工作台。",
+      "version": "2.2.2"
     }
   ]
 }

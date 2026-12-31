@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """标书助手 BidMaster · 多平台安装器（只用 Python 标准库，Windows / macOS / Linux 通用）
 
-同一套 6 个技能，可装进：
+同一套 7 个技能，可装进：
   workbuddy  WorkBuddy 插件（注册本地市场 + 缓存 + 启用记录，完整插件形态）
   dsh        DeepSeek Harness（~/.dsh/skills/）
   qwen       Qwen Code（~/.qwen/skills/）
@@ -20,7 +20,7 @@
   python tools/install.py --target dsh,qwen,minimax    # 只装指定平台
   python tools/install.py --target workbuddy --config-dir ~/.workbuddy
   python tools/install.py --target qwen --scope project --project-dir D:/my-bid   # 装进项目 .agents/skills/
-  python tools/install.py --target all --uninstall     # 卸载（只删本插件的 6 个技能）
+  python tools/install.py --target all --uninstall     # 卸载（只删本插件的 7 个技能）
   加 --dry-run 只预览不改动；加 --home <目录> 可改用户主目录（测试用）。
 """
 
@@ -79,10 +79,12 @@ def load_json(path: Path, default):
     if not path.is_file():
         return default, False
     try:
-        return json.loads(path.read_text(encoding="utf-8-sig")), True
+        obj = json.loads(path.read_text(encoding="utf-8-sig"))
+        if not isinstance(obj, dict):
+            raise ValueError("配置必须是对象")
+        return obj, True
     except Exception as exc:  # noqa: BLE001
-        log(f"  ! 无法解析 {path}（{exc}），本步骤跳过")
-        return default, False
+        raise ValueError(f"配置无法读取，停止以保护原设置：{path}") from exc
 
 
 def backup_file(path: Path):
@@ -149,6 +151,8 @@ def install_workbuddy(src: Path, version: str, description: str, config_dir: Pat
             log("\n已取消。")
             return False
 
+    for path in (market_json, known_path, installed_path, settings_path):
+        load_json(path, {})
     market_dir.mkdir(parents=True, exist_ok=True)
     if dest.exists():
         bak = dest.with_name(f"{PLUGIN}.bak-{stamp()}")
@@ -311,7 +315,7 @@ def main() -> int:
     ap.add_argument("--project-dir", default=".", help="--scope project 时的项目目录（默认当前目录）")
     ap.add_argument("--config-dir", default=None, help="WorkBuddy 配置目录（默认 ~/.workbuddy 或 WORKBUDDY_CONFIG_DIR）")
     ap.add_argument("--home", default=None, help="用户主目录（默认当前用户主目录，测试用）")
-    ap.add_argument("--uninstall", action="store_true", help="卸载本插件（只删这 6 个技能）")
+    ap.add_argument("--uninstall", action="store_true", help="卸载本插件（只删这 7 个技能）")
     ap.add_argument("--dry-run", action="store_true", help="只预览，不做改动")
     ap.add_argument("--force", action="store_true", help="WorkBuddy 正在运行时也不询问")
     ap.add_argument("--list", action="store_true", help="列出支持的平台与安装位置后退出")
@@ -374,7 +378,13 @@ def main() -> int:
 
     backup_root = home / ".bidmaster-install-backups"
     ok = True
+    visited = set()
     for t in targets:
+        if t != "workbuddy":
+            destination = skills_root(t, args.scope, home, project_dir)
+            if destination in visited:
+                continue
+            visited.add(destination)
         if t == "workbuddy":
             if args.uninstall:
                 uninstall_workbuddy(version, config_dir, args.dry_run)
@@ -387,11 +397,17 @@ def main() -> int:
                 install_skills(t, skill_names, skills_src, args.scope, home, project_dir, args.dry_run, backup_root)
 
     log("")
+    if args.dry_run:
+        log("预览结束，未修改任何文件。")
+        return 0
+    if not ok:
+        log("安装未完成。")
+        return 1
     if args.uninstall:
         log("卸载完成。重启对应工具后生效。")
     else:
-        log("安装完成。重启对应工具（或新开会话）后，在技能列表里应能看到这 6 个技能：")
-        log("  bidmaster / tender-analysis / bid-drafting / bid-compliance-check / company-profile / bidmaster-workbench")
+        log("安装完成。重启对应工具（或新开会话）后，在技能列表里应能看到这 7 个技能：")
+        log("  bidmaster / tender-analysis / bid-drafting / bid-price-check / bid-compliance-check / company-profile / bidmaster-workbench")
         log("也可以直接说：'帮我看看这份招标文件' 或 '帮我做标书' 触发。")
     return 0 if ok else 1
 

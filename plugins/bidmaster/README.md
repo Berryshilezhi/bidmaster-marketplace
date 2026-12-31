@@ -11,12 +11,13 @@
 | 技能 | `bidmaster` | 总入口：判断阶段并路由到专项技能 |
 | 技能 | `tender-analysis` | 招标文件解析与响应核对 |
 | 技能 | `bid-drafting` | 标书目录与正文起草 |
+| 技能 | `bid-price-check` | 分项、成套、跨表及零整比核对 |
 | 技能 | `bid-compliance-check` | 合规质检与废标排查（五层核查） |
 | 技能 | `company-profile` | 企业资料与模板复用 |
 | 技能 | `bidmaster-workbench` | 离线工作台使用指南与联动 |
 | 资源 | `skills/bidmaster-workbench/assets/workbench.html` | 离线单页工作台（使用指南 / 响应清单 / 废标自查 / 模板速查） |
 
-**无连接器、无命令行工具、无需任何授权**，装好即可用。所有文件都在本机处理，不上传。
+**无连接器、无命令行工具、无需任何授权**，装好即可用。离线工作台不发起网络请求。AI 对话和文件处理取决于宿主及配置，敏感资料先按公司要求脱敏。
 
 ## 快速开始
 
@@ -29,16 +30,17 @@
    - “建一个公司资质库”
 3. 打开工作台：双击 `skills/bidmaster-workbench/assets/workbench.html`（纯本地页面，数据保存在浏览器 localStorage）。
 
-推荐流程：解析招标文件 → 把响应清单导入工作台跟踪 → 起草目录与正文 → 备齐资质业绩 → 成稿质检 → 递交前自查。
+推荐流程：解析招标文件 → 核准入和证照 → 分包跟踪 → 起草 → 逐型号核价 → 成稿质检 → 递交前自查。
 
 ## 目录结构
 
 ```
 bidmaster/
 ├── .codebuddy-plugin/plugin.json              插件清单
-├── skills/                                    6 个技能（每个含 SKILL.md，按需附带 references/ 或 assets/）
+├── skills/                                    7 个技能（每个含 SKILL.md，按需附带 references/ 或 assets/）
 │   ├── bidmaster/
 │   ├── tender-analysis/references/
+│   ├── bid-price-check/scripts/
 │   ├── bid-drafting/references/
 │   ├── bid-compliance-check/references/
 │   ├── company-profile/references/
@@ -82,4 +84,4 @@ bidmaster/
 
 ## 许可
 
-MITNC-1.0（MIT + NO CLAUDE，仅排除 Anthropic，source-available，非 OSI 开源），详见仓库根目录 [LICENSE](../../LICENSE)。
+MITNC-1.0（MIT + NO CLAUDE，仅排除 Anthropic，source-available，非 OSI 开源），详见 [LICENSE](LICENSE)。

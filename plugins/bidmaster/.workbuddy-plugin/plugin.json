@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bidmaster",
+  "version": "2.2.2",
+  "description": "标书助手：招标解析、制造业资料匹配、投标起草、独立报价核查、合规复检及离线多项目工作台。",
+  "author": {
+    "name": "本地创建"
+  },
+  "keywords": [
+    "标书",
+    "投标",
+    "招标文件",
+    "合规检查",
+    "响应核对",
+    "tender",
+    "bidding",
+    "agent-skills",
+    "dsh",
+    "qwen",
+    "minimax"
+  ],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "标书助手",
+          "en": "BidMaster"
+        },
+        "description": {
+          "zh": "7 个技能，覆盖制造业投标解析、证照匹配、起草、核价与复检，附离线工作台。",
+          "en": "Seven bid preparation skills including equipment pricing checks and an offline project workbench."
+        }
+      }
+    }
+  },
+  "license": "LicenseRef-MITNC-1.0"
+}
