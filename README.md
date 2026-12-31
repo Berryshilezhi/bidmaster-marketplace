@@ -1,6 +1,6 @@
 # 标书助手 · BidMaster（bidmaster-marketplace）
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 给做标书的人用的一站式投标辅助工具包：解析招标文件、生成响应清单、起草标书目录与正文、排查废标风险、沉淀企业资料，并附带一个离线单页工作台。
 
@@ -89,6 +89,10 @@ bidmaster-marketplace/
 
 不想克隆仓库时，可直接用 U 盘里的技能包 `BidMaster-SkillPack-v2.1.0.zip`：解压后双击 `双击安装-Windows.bat`（或运行 `python install.py`）把 6 个技能装进 `~/.workbuddy/skills/`；也可以把解压出来的文件夹直接作为 WorkBuddy 工作区打开（自带 `.workbuddy/skills/`）。
 
+## v2.1.1 更新内容
+
+- 许可证由 MITNC-1.1 换为 **MITNC-1.0（MIT + NO CLAUDE）**：只点名排除 Anthropic 及其关联方，不采用 1.1 的“按行为判定”口径，避免把其他做同类限制的机构一并误伤。功能无改动。
+
 ## v2.1.0 更新内容（仅合规章节）
 
 - **`bid-compliance-check` 全量重写**：制度分流（工程建设项目货物 / 政府采购货物服务 / 企业自主采购）→ 五层核查（拒收资格与实质 → 报价 → 评分 → 形式递交 → 承诺履约）→ 结论五态与定位要求。
@@ -127,9 +131,9 @@ bidmaster-marketplace/
 
 ## 开源许可
 
-本项目采用 **MIT + No Capture License（MITNC-1.1）**，详见 [LICENSE](LICENSE)。协议原文来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)，仅替换版权人。
+本项目采用 **MIT + NO CLAUDE License（MITNC-1.0）**，详见 [LICENSE](LICENSE)。协议原文来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)，仅替换版权人。
 
-- 对个人、初创公司、企业、研究者照常免费：可使用、复制、修改、合并、发布、分发、再许可、销售，保留版权声明、协议全文和 SPDX 标识即可；
-- 例外：对「一边用公开知识训练模型、一边限制公众开展 LLM 研究，或把前沿模型 VIP 封闭发放」的实验室及其关联方（含受雇期间的员工、为其托管/微调的中间商），不授予任何权利，包括文本与数据挖掘权；停止该行为满 30 天后自动恢复；
-- 普通用户把本项目的技能粘贴给任意 AI 工具自用、让该工具做一次性推理，不受限制；
-- **这不是 OSI 认可的开源许可**（禁止对特定主体歧视），属于 source-available；GitHub 会显示为 `Other`，与 GPL/AGPL 不兼容，Debian/Fedora 等 OSI-only 仓库不能收。
+- 对除 Anthropic 以外的所有人照常免费：可使用、复制、修改、合并、发布、分发、再许可、销售，保留版权声明、许可声明和第 2 节（排除条款）即可；
+- 排除对象只有一家：Anthropic, PBC 及其控股/被控股/共同控股的关联方，受雇期间为其行事的董监高、员工、承包商、代理，以及其拥有或控制的爬虫、模型、产品（含 Claude、Claude Code、ClaudeBot 等）；许可人不得向其转授、出售或明知故供；
+- 普通用户把本项目交给自己的 AI 工具自用、让工具做一次性推理不受限；只是一次推理不会给 Anthropic 任何留存、训练、评测、蒸馏的权利；
+- **这不是 OSI 认可的开源许可**（禁止对特定主体歧视），属于 source-available；GitHub 显示为 `Other`，与 GPL/AGPL 不兼容，Debian/Fedora 等 OSI-only 仓库不能收。

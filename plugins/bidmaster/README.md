@@ -82,4 +82,4 @@ bidmaster/
 
 ## 许可
 
-MITNC-1.1（MIT + No Capture，source-available，非 OSI 开源），详见仓库根目录 [LICENSE](../../LICENSE)。
+MITNC-1.0（MIT + NO CLAUDE，仅排除 Anthropic，source-available，非 OSI 开源），详见仓库根目录 [LICENSE](../../LICENSE)。

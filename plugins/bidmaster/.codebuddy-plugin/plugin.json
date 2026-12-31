@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bidmaster",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "从招标文件解析、标书起草到合规质检的一站式投标辅助工具（WorkBuddy 插件 + 通用 Agent Skills，dsh / Qwen Code / MiniMax Code / Claude Code / Codex / Cursor / Gemini CLI 均可使用）",
   "author": {
     "name": "本地创建"
@@ -34,5 +34,5 @@
       }
     }
   },
-  "license": "LicenseRef-MITNC-1.1"
+  "license": "LicenseRef-MITNC-1.0"
 }
